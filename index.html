@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Formulaire de contact</title>
+<style>
+  :root{
+    --cream:#F7F2E9;
+    --ink:#2E2A24;
+    --ink-soft:#5A5448;
+    --terracotta:#C0633E;
+    --terracotta-dark:#8B4429;
+    --sauge-dark:#4F5E3E;
+    --line:#E2D9C8;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;
+    background:transparent;
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.6;
+    font-size:16px;
+  }
+  .contact-form{
+    display:grid;
+    gap:14px;
+    padding:2px;
+  }
+  .contact-row{
+    display:grid;
+    gap:14px;
+  }
+  @media(min-width:480px){
+    .contact-row{grid-template-columns:1fr 1fr;}
+  }
+  .contact-form label{
+    display:block;
+    font-size:13.5px;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  .contact-form input,
+  .contact-form textarea{
+    width:100%;
+    font-family:inherit;
+    font-size:15px;
+    color:var(--ink);
+    background:var(--cream);
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:11px 13px;
+  }
+  .contact-form input:focus,
+  .contact-form textarea:focus{
+    outline:2px solid var(--terracotta);
+    outline-offset:1px;
+  }
+  .contact-form textarea{
+    resize:vertical;
+    min-height:110px;
+  }
+  .contact-submit{
+    justify-self:start;
+    background:var(--terracotta);
+    color:#fff;
+    border:none;
+    border-radius:8px;
+    padding:12px 26px;
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .contact-submit:hover{
+    background:var(--terracotta-dark);
+  }
+  .contact-submit:disabled{
+    opacity:.6;
+    cursor:default;
+  }
+  .contact-status{
+    font-size:14px;
+    margin-top:4px;
+  }
+  .contact-status.ok{color:var(--sauge-dark);}
+  .contact-status.err{color:var(--terracotta-dark);}
+  .hp-field{
+    position:absolute;
+    left:-9999px;
+    width:1px;
+    height:1px;
+    overflow:hidden;
+  }
+</style>
+</head>
+<body>
+
+<form class="contact-form" id="contact-form">
+  <input type="checkbox" name="botcheck" class="hp-field" tabindex="-1" autocomplete="off">
+
+  <div class="contact-row">
+    <div>
+      <label for="cf-name">Nom</label>
+      <input type="text" id="cf-name" name="name" required autocomplete="name">
+    </div>
+    <div>
+      <label for="cf-email">Votre email</label>
+      <input type="email" id="cf-email" name="email" required autocomplete="email">
+    </div>
+  </div>
+
+  <div>
+    <label for="cf-message">Message</label>
+    <textarea id="cf-message" name="message" required></textarea>
+  </div>
+
+  <input type="hidden" name="access_key" value="33fbccf7-a96a-4e5f-8d61-cd919742ff53">
+  <input type="hidden" name="subject" value="Nouveau message — chambres en location, Rennes">
+  <input type="hidden" name="from_name" value="Formulaire du site chambres Rennes">
+
+  <button type="submit" class="contact-submit" id="cf-submit">Envoyer</button>
+  <p class="contact-status" id="cf-status"></p>
+</form>
+
+<script>
+document.getElementById('contact-form').addEventListener('submit', function(e){
+  e.preventDefault();
+  var form = e.target;
+  var btn = document.getElementById('cf-submit');
+  var status = document.getElementById('cf-status');
+
+  if(form.botcheck.checked){
+    return;
+  }
+
+  btn.disabled = true;
+  status.textContent = 'Envoi en cours...';
+  status.className = 'contact-status';
+
+  var data = new FormData(form);
+
+  fetch('https://api.web3forms.com/submit', {
+    method: 'POST',
+    headers: { 'Accept': 'application/json' },
+    body: data
+  })
+  .then(function(res){ return res.json(); })
+  .then(function(json){
+    btn.disabled = false;
+    if(json.success){
+      status.textContent = 'Message envoyé, merci !';
+      status.className = 'contact-status ok';
+      form.reset();
+      // Informe la page parente pour ajuster la hauteur de l'iframe si besoin
+      if(window.parent){
+        window.parent.postMessage({ type:'contact-form-success' }, '*');
+      }
+    } else {
+      status.textContent = "Une erreur s'est produite, réessaie un peu plus tard.";
+      status.className = 'contact-status err';
+    }
+  })
+  .catch(function(){
+    btn.disabled = false;
+    status.textContent = "Une erreur s'est produite, réessaie un peu plus tard.";
+    status.className = 'contact-status err';
+  });
+});
+
+// Ajuste dynamiquement la hauteur de l'iframe parent selon le contenu
+function reportHeight(){
+  if(window.parent){
+    window.parent.postMessage({ type:'contact-form-height', height: document.body.scrollHeight }, '*');
+  }
+}
+window.addEventListener('load', reportHeight);
+window.addEventListener('resize', reportHeight);
+var ro = new ResizeObserver(reportHeight);
+ro.observe(document.body);
+</script>
+
+</body>
+</html>
