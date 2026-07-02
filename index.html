@@ -92,6 +92,34 @@
     height:1px;
     overflow:hidden;
   }
+  fieldset.contact-fieldset{
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:12px 13px 14px;
+    margin:0;
+  }
+  fieldset.contact-fieldset legend{
+    font-size:13.5px;
+    color:var(--ink-soft);
+    padding:0 4px;
+  }
+  .checkbox-group{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px 18px;
+  }
+  .checkbox-group label{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-size:15px;
+    color:var(--ink);
+    margin-bottom:0;
+  }
+  .checkbox-group input[type="checkbox"],
+  .checkbox-group input[type="radio"]{
+    width:auto;
+  }
 </style>
 </head>
 <body>
@@ -109,6 +137,39 @@
       <input type="email" id="cf-email" name="email" required autocomplete="email">
     </div>
   </div>
+
+  <div class="contact-row">
+    <div>
+      <label for="cf-phone">Téléphone</label>
+      <input type="tel" id="cf-phone" name="phone" required autocomplete="tel">
+    </div>
+    <div>
+      <label for="cf-arrival">Date d'arrivée souhaitée</label>
+      <input type="date" id="cf-arrival" name="date_arrivee">
+    </div>
+  </div>
+
+  <div>
+    <label for="cf-duration">Durée prévue</label>
+    <input type="text" id="cf-duration" name="duree_prevue" placeholder="ex : 6 mois, 1 an...">
+  </div>
+
+  <fieldset class="contact-fieldset">
+    <legend>Chambre souhaitée</legend>
+    <div class="checkbox-group">
+      <label><input type="checkbox" name="chambre_terracotta" value="Terracotta"> Terracotta</label>
+      <label><input type="checkbox" name="chambre_merisier" value="Merisier"> Merisier</label>
+      <label><input type="checkbox" name="chambre_sauge" value="Sauge"> Sauge</label>
+    </div>
+  </fieldset>
+
+  <fieldset class="contact-fieldset">
+    <legend>Vous êtes</legend>
+    <div class="checkbox-group">
+      <label><input type="radio" name="statut" value="Étudiant"> Étudiant</label>
+      <label><input type="radio" name="statut" value="Autre"> Autre</label>
+    </div>
+  </fieldset>
 
   <div>
     <label for="cf-message">Message</label>
